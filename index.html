@@ -37,18 +37,18 @@
           >
 
           <span class="heart-explosion" aria-hidden="true">
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
-            <span class="particula">♥</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
+            <span class="particula">♥️</span>
           </span>
         </button>
 
@@ -92,8 +92,9 @@
             Com certeza!
           </button>
 
-          <button class="button button-secondary" onclick="showVideo()">
-            Sim!!!
+          <button class="button button-secondary botao-nao"
+            id="botaoNao" type="button">
+            Não
           </button>
         </div>
       </div>
@@ -154,13 +155,83 @@
     const videoPolaroid = document.querySelector('.polaroid video');
 
     const carregandoPedido = document.getElementById('carregandoPedido');
+    const botaoNao = document.getElementById('botaoNao');
 
     let carga = 0;
     let concluido = false;
     let transicaoEmAndamento = false;
 
-    // Pausa a música quando Amanda escolher uma resposta
-    document.querySelectorAll('#etapa3 .button-container button')
+    // BOTÃO NÃO: FOGE QUANDO ALGUÉM TENTA TOCÁ-LO
+
+    let botaoFugindo = false;
+
+    function fugirBotao() {
+
+      if (!botaoNao || !document.getElementById('etapa3').classList.contains('ativa')) {
+        return;
+      }
+
+      const largura = botaoNao.offsetWidth;
+      const altura = botaoNao.offsetHeight;
+
+      const margem = 12;
+
+      const larguraTela = window.innerWidth;
+      const alturaTela = window.innerHeight;
+
+      const posicaoAtual = botaoNao.getBoundingClientRect();
+
+      let novaEsquerda;
+      let novoTopo;
+
+      // Evita escolher uma posição muito próxima da atual
+      let tentativas = 0;
+
+      do {
+        novaEsquerda = margem + Math.random() * Math.max(0, larguraTela - largura - margem * 2);
+        novoTopo = margem + Math.random() * Math.max(0, alturaTela - altura - margem * 2);
+
+        tentativas++;
+
+      } while (
+        tentativas < 30 &&
+        Math.abs(novaEsquerda - posicaoAtual.left) < 100 &&
+        Math.abs(novoTopo - posicaoAtual.top) < 70
+      );
+
+      // Mantém o botão na posição atual antes de iniciar a fuga
+      if (!botaoFugindo) {
+        botaoNao.style.position = 'fixed';
+        botaoNao.style.left = posicaoAtual.left + 'px';
+        botaoNao.style.top = posicaoAtual.top + 'px';
+        botaoNao.style.margin = '0';
+        botaoNao.style.zIndex = '100';
+        botaoNao.style.transition = 'left 0.28s ease, top 0.28s ease';
+
+        botaoFugindo = true;
+      }
+
+      requestAnimationFrame(function () {
+        botaoNao.style.left = novaEsquerda + 'px';
+        botaoNao.style.top = novoTopo + 'px';
+      });
+    }
+
+    // Computador: foge quando o cursor chega perto
+    botaoNao.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'mouse') {
+        fugirBotao();
+      }
+    });
+
+    // Celular: foge quando Amanda tenta tocar
+    botaoNao.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+      fugirBotao();
+    });
+
+    // Pausa a música quando uma resposta é escolhida
+    document.querySelectorAll('#etapa3 .button-container .button-primary')
       .forEach(function (botao) {
         botao.addEventListener('click', function () {
           musica.pause();
@@ -172,7 +243,6 @@
 
       if (concluido) return;
 
-      // Inicia a música no primeiro toque no coração
       if (musica.paused) {
         musica.volume = 0.7;
 
@@ -223,7 +293,6 @@
 
       atual.classList.add('saindo');
 
-      // Pausa o vídeo da Polaroid ao sair dela
       if (numero === 3 && videoPolaroid) {
         videoPolaroid.pause();
       }
@@ -246,7 +315,6 @@
 
         destino.classList.add('animar');
 
-        // Animação de carregamento e digitação do pedido
         if (numero === 3) {
 
           destino.classList.remove('pedido-revelado');
@@ -300,7 +368,6 @@
           }, 2000);
         }
 
-        // Inicia o vídeo da Polaroid
         if (numero === 2 && videoPolaroid) {
           videoPolaroid.play().catch(function () {});
         }
@@ -312,7 +379,7 @@
       }, 750);
     }
 
-    // Abre o vídeo final com uma transição suave
+    // Abre o vídeo final
     function showVideo() {
       modal.classList.add('aberto');
 
@@ -321,7 +388,7 @@
       });
     }
 
-    // Tela cheia compatível com iPhone e outros navegadores
+    // Tela cheia
     function toggleFullScreen() {
 
       if (typeof video.webkitEnterFullscreen === 'function') {
@@ -341,7 +408,7 @@
       }
     }
 
-    // Fecha o vídeo, retoma a música e mostra a quarta etapa
+    // Fecha o vídeo e mostra a quarta etapa
     function closeVideo() {
 
       if (!modal.classList.contains('aberto')) return;
@@ -362,7 +429,6 @@
       video.pause();
       video.currentTime = 0;
 
-      // Retoma a música ao fechar o vídeo
       musica.play().catch(function (erro) {
         console.log('Não foi possível retomar a música:', erro);
       });
@@ -370,7 +436,7 @@
       mostrarEtapa(4);
     }
 
-    // Reinicia o site e para completamente a música
+    // Reinicia o site
     function reiniciarSite() {
       musica.pause();
       musica.currentTime = 0;
