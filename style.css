@@ -702,6 +702,20 @@ h1 {
   transform: translateY(-2px);
 }
 
+/* BOTÃO "NÃO" QUE FOGE */
+
+.botao-nao {
+  position: relative;
+  z-index: 50;
+  transition:
+    left 0.25s ease,
+    top 0.25s ease,
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
 /* QUARTA ETAPA */
 
 .etapa#etapa4.ativa.animar .voltar-inicio {
