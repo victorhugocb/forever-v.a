@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Pedido Especial</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="overlay">
+    <section class="content">
+
+      <!-- ETAPA 1: CARREGANDO O AMOR -->
+      <div class="etapa ativa" id="etapa1">
+
+        <h1>Vamos carregar o nosso amor?</h1>
+
+        <p class="destaque">
+          Clique no coração:
+        </p>
+
+        <button class="heart-button" id="heartButton"
+          aria-label="Clique para carregar nosso amor">
+
+          <img
+            class="heart"
+            src="coracao-veludo.png"
+            alt=""
+            aria-hidden="true"
+          >
+
+          <span class="heart-explosion" aria-hidden="true">
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+            <span class="particula">♥</span>
+          </span>
+        </button>
+
+        <div class="progresso-container">
+          <p class="porcentagem" id="porcentagem" aria-live="polite">0%</p>
+          <div class="progresso-barra">
+            <div class="progresso-preenchimento" id="progresso"></div>
+          </div>
+        </div>
+
+        <p class="instrucao" id="instrucao"></p>
+      </div>
+
+      <!-- ETAPA 2: OBRA DE ARTE -->
+      <div class="etapa" id="etapa2">
+
+        <div class="polaroid">
+          <video src="amanda.mp4" autoplay muted loop playsinline></video>
+          <p class="legenda-polaroid">My Sunshine ♡</p>
+        </div>
+
+        <h1 class="frase-arte">
+          Você é a minha obra de arte favorita!
+        </h1>
+
+        <button class="button button-primary continuar"
+          onclick="mostrarEtapa(3)">
+          Continuar
+        </button>
+      </div>
+
+      <!-- ETAPA 3: O PEDIDO -->
+      <div class="etapa" id="etapa3">
+
+        <h1 class="pergunta-pedido">
+          Você aceita ser minha mulher de branco?
+        </h1>
+
+        <div class="button-container">
+          <button class="button button-primary" onclick="showVideo()">
+            Com certeza!
+          </button>
+
+          <button class="button button-secondary" onclick="showVideo()">
+            Sim!!!
+          </button>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: FINAL -->
+      <div class="etapa" id="etapa4">
+
+        <button class="button button-secondary voltar-inicio"
+          onclick="reiniciarSite()">
+          Voltar ao início
+        </button>
+
+      </div>
+
+    </section>
+  </main>
+
+  <!-- CARREGAMENTO CENTRALIZADO -->
+  <div class="carregando-pedido" id="carregandoPedido"
+    style="display: none;" aria-label="Carregando o pedido">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- VÍDEO DO PEDIDO -->
+  <div id="videoModal" class="modal"
+    onclick="if (event.target === this) closeVideo()">
+
+    <video id="videoPlayer" controls playsinline>
+      <source src="video pedido.mp4" type="video/mp4">
+      <source src="video pedido.webm" type="video/webm">
+    </video>
+
+    <div class="modal-acoes">
+      <button class="botao-modal" onclick="toggleFullScreen()">
+        Tela cheia
+      </button>
+      <button class="botao-modal" onclick="closeVideo()">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- MÚSICA DE FUNDO -->
+  <audio id="musicaFundo" src="musica.mp3" preload="auto" loop></audio>
+
+  <script>
+    const musica = document.getElementById('musicaFundo');
+
+    const heartButton = document.getElementById('heartButton');
+    const progresso = document.getElementById('progresso');
+    const porcentagem = document.getElementById('porcentagem');
+    const instrucao = document.getElementById('instrucao');
+
+    const modal = document.getElementById('videoModal');
+    const video = document.getElementById('videoPlayer');
+    const videoPolaroid = document.querySelector('.polaroid video');
+
+    const carregandoPedido = document.getElementById('carregandoPedido');
+
+    let carga = 0;
+    let concluido = false;
+    let transicaoEmAndamento = false;
+
+    // Pausa a música quando Amanda escolher uma resposta
+    document.querySelectorAll('#etapa3 .button-container button')
+      .forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          musica.pause();
+        });
+      });
+
+    // Cada clique aumenta 5% do carregamento
+    heartButton.addEventListener('click', function () {
+
+      if (concluido) return;
+
+      // Inicia a música no primeiro toque no coração
+      if (musica.paused) {
+        musica.volume = 0.7;
+
+        musica.play().catch(function (erro) {
+          console.log('Não foi possível iniciar a música:', erro);
+        });
+      }
+
+      carga = Math.min(carga + 5, 100);
+
+      progresso.style.width = carga + '%';
+      porcentagem.textContent = carga + '%';
+
+      if (carga === 100) {
+        concluido = true;
+
+        instrucao.textContent =
+          'Todo meu amor está aqui!';
+
+        heartButton.classList.add('completo');
+        heartButton.classList.add('explodindo');
+
+        setTimeout(function () {
+          mostrarEtapa(2);
+        }, 1500);
+      }
+    });
+
+    // Transições entre as etapas
+    function mostrarEtapa(numero) {
+
+      if (transicaoEmAndamento) return;
+
+      const atual = document.querySelector('.etapa.ativa');
+      const destino = document.getElementById('etapa' + numero);
+
+      if (!destino || atual === destino) return;
+
+      transicaoEmAndamento = true;
+
+      if (numero === 2) {
+        atual.classList.add('saindo-coracao');
+      }
+
+      if (numero === 3) {
+        atual.classList.add('saindo-foto');
+      }
+
+      atual.classList.add('saindo');
+
+      // Pausa o vídeo da Polaroid ao sair dela
+      if (numero === 3 && videoPolaroid) {
+        videoPolaroid.pause();
+      }
+
+      setTimeout(function () {
+
+        document.querySelectorAll('.etapa').forEach(function (etapa) {
+          etapa.classList.remove(
+            'ativa',
+            'saindo',
+            'saindo-coracao',
+            'saindo-foto',
+            'animar'
+          );
+        });
+
+        destino.classList.add('ativa');
+
+        void destino.offsetWidth;
+
+        destino.classList.add('animar');
+
+        // Animação de carregamento e digitação do pedido
+        if (numero === 3) {
+
+          destino.classList.remove('pedido-revelado');
+          destino.classList.remove('pedido-botoes-visiveis');
+
+          const pergunta = destino.querySelector('.pergunta-pedido');
+
+          carregandoPedido.classList.remove('sumindo');
+          carregandoPedido.style.display = 'flex';
+
+          setTimeout(function () {
+
+            const textoCompleto =
+              'Você aceita ser minha mulher de branco?';
+
+            pergunta.textContent = '';
+            pergunta.classList.add('digitando');
+
+            destino.classList.add('pedido-revelado');
+
+            let letra = 0;
+
+            function escreverPergunta() {
+
+              if (letra < textoCompleto.length) {
+
+                pergunta.textContent += textoCompleto.charAt(letra);
+                letra++;
+
+                setTimeout(escreverPergunta, 65);
+
+              } else {
+
+                pergunta.classList.remove('digitando');
+
+                setTimeout(function () {
+                  destino.classList.add('pedido-botoes-visiveis');
+                }, 300);
+
+              }
+            }
+
+            carregandoPedido.classList.add('sumindo');
+
+            setTimeout(function () {
+              carregandoPedido.style.display = 'none';
+            }, 500);
+
+            escreverPergunta();
+
+          }, 2000);
+        }
+
+        // Inicia o vídeo da Polaroid
+        if (numero === 2 && videoPolaroid) {
+          videoPolaroid.play().catch(function () {});
+        }
+
+        setTimeout(function () {
+          transicaoEmAndamento = false;
+        }, 1200);
+
+      }, 750);
+    }
+
+    // Abre o vídeo final com uma transição suave
+    function showVideo() {
+      modal.classList.add('aberto');
+
+      video.play().catch(function (erro) {
+        console.log('Não foi possível iniciar o vídeo:', erro);
+      });
+    }
+
+    // Tela cheia compatível com iPhone e outros navegadores
+    function toggleFullScreen() {
+
+      if (typeof video.webkitEnterFullscreen === 'function') {
+        video.webkitEnterFullscreen();
+        return;
+      }
+
+      if (video.requestFullscreen) {
+        video.requestFullscreen().catch(function (erro) {
+          console.log('Não foi possível ativar tela cheia:', erro);
+        });
+        return;
+      }
+
+      if (video.webkitRequestFullscreen) {
+        video.webkitRequestFullscreen();
+      }
+    }
+
+    // Fecha o vídeo, retoma a música e mostra a quarta etapa
+    function closeVideo() {
+
+      if (!modal.classList.contains('aberto')) return;
+
+      if (
+        video.webkitDisplayingFullscreen &&
+        typeof video.webkitExitFullscreen === 'function'
+      ) {
+        video.webkitExitFullscreen();
+      }
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+
+      modal.classList.remove('aberto');
+
+      video.pause();
+      video.currentTime = 0;
+
+      // Retoma a música ao fechar o vídeo
+      musica.play().catch(function (erro) {
+        console.log('Não foi possível retomar a música:', erro);
+      });
+
+      mostrarEtapa(4);
+    }
+
+    // Reinicia o site e para completamente a música
+    function reiniciarSite() {
+      musica.pause();
+      musica.currentTime = 0;
+      location.reload();
+    }
+
+    // ESC fecha o vídeo no computador
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('aberto')) {
+        closeVideo();
+      }
+    });
+  </script>
+
+</body>
+</html>
