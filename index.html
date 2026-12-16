@@ -162,9 +162,10 @@
     let concluido = false;
     let transicaoEmAndamento = false;
 
-    // BOTÃO NÃO: FOGE SOMENTE QUANDO É CLICADO OU TOCADO
+    // BOTÃO NÃO: FOGE SOMENTE QUANDO CLICADO OU TOCADO
 
     let botaoFugindo = false;
+    let ultimoToque = 0;
 
     function fugirBotao() {
 
@@ -184,7 +185,6 @@
 
       const posicaoAtual = botaoNao.getBoundingClientRect();
 
-      // Limites seguros para o botão não sair da tela
       const maxX = Math.max(0, larguraTela - largura - margem);
       const maxY = Math.max(0, alturaTela - altura - margem);
 
@@ -197,6 +197,7 @@
 
       // Procura uma posição diferente da atual
       do {
+
         novaEsquerda = minX + Math.random() * (maxX - minX);
         novoTopo = minY + Math.random() * (maxY - minY);
 
@@ -208,8 +209,7 @@
         Math.abs(novoTopo - posicaoAtual.top) < 70
       );
 
-      // Na primeira fuga, tira o botão da etapa animada
-      // e coloca diretamente no body.
+      // Retira o botão da etapa animada na primeira fuga
       if (!botaoFugindo) {
 
         const posicaoInicial = botaoNao.getBoundingClientRect();
@@ -227,19 +227,39 @@
       }
 
       requestAnimationFrame(function () {
+
         botaoNao.style.left = novaEsquerda + 'px';
         botaoNao.style.top = novoTopo + 'px';
+
       });
     }
 
-    // Computador e celular:
-    // não existe evento de movimento do cursor.
-    // O botão só foge quando há uma tentativa de clique/toque.
-    botaoNao.addEventListener('pointerdown', function (event) {
+    // CELULAR: foge no toque e bloqueia o clique sintético
+    botaoNao.addEventListener('touchstart', function (event) {
 
       event.preventDefault();
+      event.stopPropagation();
+
+      ultimoToque = Date.now();
 
       fugirBotao();
+
+    }, { passive: false });
+
+    // COMPUTADOR: foge somente quando clicado
+    botaoNao.addEventListener('click', function (event) {
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Impede que um clique gerado após o toque provoque
+      // uma segunda fuga no celular.
+      if (Date.now() - ultimoToque < 800) {
+        return;
+      }
+
+      fugirBotao();
+
     });
 
     // Restaura o botão ao local original
@@ -281,9 +301,11 @@
     // Pausa a música quando a resposta positiva é escolhida
     document.querySelectorAll('#etapa3 .button-container .button-primary')
       .forEach(function (botao) {
+
         botao.addEventListener('click', function () {
           musica.pause();
         });
+
       });
 
     // Cada clique aumenta 5% do carregamento
@@ -292,6 +314,7 @@
       if (concluido) return;
 
       if (musica.paused) {
+
         musica.volume = 0.7;
 
         musica.play().catch(function (erro) {
@@ -305,10 +328,10 @@
       porcentagem.textContent = carga + '%';
 
       if (carga === 100) {
+
         concluido = true;
 
-        instrucao.textContent =
-          'Todo meu amor está aqui!';
+        instrucao.textContent = 'Todo meu amor está aqui!';
 
         heartButton.classList.add('completo');
         heartButton.classList.add('explodindo');
@@ -348,6 +371,7 @@
       setTimeout(function () {
 
         document.querySelectorAll('.etapa').forEach(function (etapa) {
+
           etapa.classList.remove(
             'ativa',
             'saindo',
@@ -355,6 +379,7 @@
             'saindo-foto',
             'animar'
           );
+
         });
 
         destino.classList.add('ativa');
@@ -448,9 +473,11 @@
       }
 
       if (video.requestFullscreen) {
+
         video.requestFullscreen().catch(function (erro) {
           console.log('Não foi possível ativar tela cheia:', erro);
         });
+
         return;
       }
 
@@ -489,16 +516,20 @@
 
     // Reinicia o site
     function reiniciarSite() {
+
       musica.pause();
       musica.currentTime = 0;
+
       location.reload();
     }
 
     // ESC fecha o vídeo no computador
     document.addEventListener('keydown', function (e) {
+
       if (e.key === 'Escape' && modal.classList.contains('aberto')) {
         closeVideo();
       }
+
     });
   </script>
 
