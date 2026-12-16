@@ -88,12 +88,12 @@
         </h1>
 
         <div class="button-container">
-          <button class="button button-primary" id="botaoSim" onclick="showVideo()">
+          <button class="button button-primary" onclick="showVideo()">
             Com certeza!
           </button>
 
-          <button class="button button-secondary botao-nao" id="botaoNao" type="button">
-            Não
+          <button class="button button-secondary" onclick="showVideo()">
+            Sim!!!
           </button>
         </div>
       </div>
@@ -159,54 +159,13 @@
     let concluido = false;
     let transicaoEmAndamento = false;
 
-    // Pausa a música quando ela aceitar
-    document.getElementById('botaoSim').addEventListener('click', function () {
-      musica.pause();
-    });
-
-    // Botão "Não" que foge
-    const botaoNao = document.getElementById('botaoNao');
-    const botaoSim = document.getElementById('botaoSim');
-    let deslocX = 0;
-    let deslocY = 0;
-
-    function fugir(e) {
-      if (e) e.preventDefault();
-
-      const margem = 12;
-      const r = botaoNao.getBoundingClientRect();
-      const s = botaoSim.getBoundingClientRect();
-      const maxX = window.innerWidth - r.width - margem;
-      const maxY = window.innerHeight - r.height - margem;
-
-      let novoX, novoY;
-      let tentativas = 0;
-      let longeDemais, sobrepoeSim;
-
-      do {
-        novoX = margem + Math.random() * Math.max(maxX - margem, 0);
-        novoY = margem + Math.random() * Math.max(maxY - margem, 0);
-        tentativas++;
-
-        longeDemais = Math.hypot(novoX - r.left, novoY - r.top) < 120;
-        sobrepoeSim =
-          novoX < s.right + 8 &&
-          novoX + r.width > s.left - 8 &&
-          novoY < s.bottom + 8 &&
-          novoY + r.height > s.top - 8;
-
-      } while ((longeDemais || sobrepoeSim) && tentativas < 30);
-
-      deslocX += novoX - r.left;
-      deslocY += novoY - r.top;
-
-      botaoNao.style.left = deslocX + 'px';
-      botaoNao.style.top = deslocY + 'px';
-    }
-
-    botaoNao.addEventListener('mouseenter', fugir);                      // computador
-    botaoNao.addEventListener('touchstart', fugir, { passive: false });  // celular
-    botaoNao.addEventListener('click', fugir);                           // teclado/garantia
+    // Pausa a música quando Amanda escolher uma resposta
+    document.querySelectorAll('#etapa3 .button-container button')
+      .forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          musica.pause();
+        });
+      });
 
     // Cada clique aumenta 5% do carregamento
     heartButton.addEventListener('click', function () {
