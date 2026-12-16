@@ -1035,3 +1035,13 @@ h1 {
     transform: translateY(0);
   }
 }
+/* BOTÃO NÃO: MOVIMENTO DE FUGA */
+
+.botao-nao {
+  position: relative;
+  z-index: 100;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
