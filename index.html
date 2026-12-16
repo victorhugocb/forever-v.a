@@ -87,7 +87,7 @@
           Você aceita ser minha mulher de branco?
         </h1>
 
-        <div class="button-container">
+        <div class="button-container" id="buttonContainer">
           <button class="button button-primary" onclick="showVideo()">
             Com certeza!
           </button>
@@ -156,56 +156,71 @@
 
     const carregandoPedido = document.getElementById('carregandoPedido');
     const botaoNao = document.getElementById('botaoNao');
+    const buttonContainer = document.getElementById('buttonContainer');
 
     let carga = 0;
     let concluido = false;
     let transicaoEmAndamento = false;
 
-    // BOTÃO NÃO: FOGE QUANDO ALGUÉM TENTA TOCÁ-LO
+    // BOTÃO NÃO: FOGE SOMENTE QUANDO É CLICADO OU TOCADO
 
     let botaoFugindo = false;
 
     function fugirBotao() {
 
-      if (!botaoNao || !document.getElementById('etapa3').classList.contains('ativa')) {
+      if (
+        !botaoNao ||
+        !document.getElementById('etapa3').classList.contains('ativa')
+      ) {
         return;
       }
 
+      const margem = 16;
       const largura = botaoNao.offsetWidth;
       const altura = botaoNao.offsetHeight;
 
-      const margem = 12;
-
-      const larguraTela = window.innerWidth;
-      const alturaTela = window.innerHeight;
+      const larguraTela = document.documentElement.clientWidth;
+      const alturaTela = document.documentElement.clientHeight;
 
       const posicaoAtual = botaoNao.getBoundingClientRect();
 
+      // Limites seguros para o botão não sair da tela
+      const maxX = Math.max(0, larguraTela - largura - margem);
+      const maxY = Math.max(0, alturaTela - altura - margem);
+
+      const minX = Math.min(margem, maxX);
+      const minY = Math.min(margem, maxY);
+
       let novaEsquerda;
       let novoTopo;
-
-      // Evita escolher uma posição muito próxima da atual
       let tentativas = 0;
 
+      // Procura uma posição diferente da atual
       do {
-        novaEsquerda = margem + Math.random() * Math.max(0, larguraTela - largura - margem * 2);
-        novoTopo = margem + Math.random() * Math.max(0, alturaTela - altura - margem * 2);
+        novaEsquerda = minX + Math.random() * (maxX - minX);
+        novoTopo = minY + Math.random() * (maxY - minY);
 
         tentativas++;
 
       } while (
-        tentativas < 30 &&
+        tentativas < 40 &&
         Math.abs(novaEsquerda - posicaoAtual.left) < 100 &&
         Math.abs(novoTopo - posicaoAtual.top) < 70
       );
 
-      // Mantém o botão na posição atual antes de iniciar a fuga
+      // Na primeira fuga, tira o botão da etapa animada
+      // e coloca diretamente no body.
       if (!botaoFugindo) {
+
+        const posicaoInicial = botaoNao.getBoundingClientRect();
+
+        document.body.appendChild(botaoNao);
+
         botaoNao.style.position = 'fixed';
-        botaoNao.style.left = posicaoAtual.left + 'px';
-        botaoNao.style.top = posicaoAtual.top + 'px';
+        botaoNao.style.left = posicaoInicial.left + 'px';
+        botaoNao.style.top = posicaoInicial.top + 'px';
         botaoNao.style.margin = '0';
-        botaoNao.style.zIndex = '100';
+        botaoNao.style.zIndex = '1000';
         botaoNao.style.transition = 'left 0.28s ease, top 0.28s ease';
 
         botaoFugindo = true;
@@ -217,20 +232,53 @@
       });
     }
 
-    // Computador: foge quando o cursor chega perto
-    botaoNao.addEventListener('pointerenter', function (event) {
-      if (event.pointerType === 'mouse') {
-        fugirBotao();
-      }
-    });
-
-    // Celular: foge quando Amanda tenta tocar
+    // Computador e celular:
+    // não existe evento de movimento do cursor.
+    // O botão só foge quando há uma tentativa de clique/toque.
     botaoNao.addEventListener('pointerdown', function (event) {
+
       event.preventDefault();
+
       fugirBotao();
     });
 
-    // Pausa a música quando uma resposta é escolhida
+    // Restaura o botão ao local original
+    function restaurarBotaoNao() {
+
+      if (!botaoFugindo) return;
+
+      buttonContainer.appendChild(botaoNao);
+
+      botaoNao.removeAttribute('style');
+
+      botaoFugindo = false;
+    }
+
+    // Mantém o botão dentro da tela ao redimensionar
+    window.addEventListener('resize', function () {
+
+      if (!botaoFugindo) return;
+
+      const margem = 16;
+      const larguraTela = document.documentElement.clientWidth;
+      const alturaTela = document.documentElement.clientHeight;
+
+      const largura = botaoNao.offsetWidth;
+      const altura = botaoNao.offsetHeight;
+
+      const maxX = Math.max(0, larguraTela - largura - margem);
+      const maxY = Math.max(0, alturaTela - altura - margem);
+
+      const posicao = botaoNao.getBoundingClientRect();
+
+      const novaEsquerda = Math.max(0, Math.min(posicao.left, maxX));
+      const novoTopo = Math.max(0, Math.min(posicao.top, maxY));
+
+      botaoNao.style.left = novaEsquerda + 'px';
+      botaoNao.style.top = novoTopo + 'px';
+    });
+
+    // Pausa a música quando a resposta positiva é escolhida
     document.querySelectorAll('#etapa3 .button-container .button-primary')
       .forEach(function (botao) {
         botao.addEventListener('click', function () {
@@ -381,6 +429,9 @@
 
     // Abre o vídeo final
     function showVideo() {
+
+      restaurarBotaoNao();
+
       modal.classList.add('aberto');
 
       video.play().catch(function (erro) {
